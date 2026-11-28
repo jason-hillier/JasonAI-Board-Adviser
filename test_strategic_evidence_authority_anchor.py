@@ -112,8 +112,14 @@ def test_non_administrator_owner_rejected(authority_file):
                 st_uid=501,
             )
 
+        # This test isolates file ownership. Simulate secure
+        # ancestor permissions independently of the CI filesystem.
+        mode = metadata.st_mode
+        if stat.S_ISDIR(mode):
+            mode = (mode & ~0o777) | 0o700
+
         return SimpleNamespace(
-            st_mode=metadata.st_mode,
+            st_mode=mode,
             st_uid=0,
         )
 
